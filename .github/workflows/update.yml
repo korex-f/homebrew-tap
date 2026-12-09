@@ -1,0 +1,75 @@
+name: Update qamus
+
+# Self-updating tap: every 6 hours (or on demand), look for a newer qamus
+# release. If there is one, point the formula at its tarballs (URLs and sha256
+# from the release's SHA256SUMS), check it with brew audit/install/test, and
+# commit only if every check passes. Uses this repo's own GITHUB_TOKEN, so no
+# personal token or secret is needed.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: update-qamus
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # Taps this repo, with the tap directory linked to the workspace.
+      - uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Find the latest qamus release
+        id: check
+        run: |
+          current=$(grep -oE 'releases/download/v[0-9]+\.[0-9]+\.[0-9]+/' Formula/qamus.rb | head -n1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          # Version tags only (the repo also has a `packs` data release); no drafts or prereleases.
+          latest=$(gh api repos/korex-f/qamus/releases --paginate \
+            --jq '.[] | select(.draft | not) | select(.prerelease | not) | .tag_name' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' | sort -V | tail -n1)
+          echo "formula: $current, latest release: $latest"
+          if [ -z "$latest" ] || [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n1)" = "$current" ]; then
+            echo "up to date"
+            echo "update=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The release exists before its files finish uploading; wait for SHA256SUMS.
+          if ! gh release download "v$latest" -R korex-f/qamus -p SHA256SUMS -O "$RUNNER_TEMP/SHA256SUMS"; then
+            echo "v$latest has no SHA256SUMS yet; trying again next run"
+            echo "update=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "update=true" >> "$GITHUB_OUTPUT"
+          echo "version=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Update the formula
+        if: steps.check.outputs.update == 'true'
+        run: |
+          python3 .github/scripts/bump.py "${{ steps.check.outputs.version }}" "$RUNNER_TEMP/SHA256SUMS" Formula/qamus.rb
+          git diff
+
+      - name: Check it
+        if: steps.check.outputs.update == 'true'
+        run: |
+          brew audit --strict --online korex-f/tap/qamus
+          brew install korex-f/tap/qamus
+          brew test korex-f/tap/qamus
+          qamus --version | grep -F "${{ steps.check.outputs.version }}"
+
+      - name: Commit
+        if: steps.check.outputs.update == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/qamus.rb
+          git commit -m "qamus ${{ steps.check.outputs.version }}"
+          git push
