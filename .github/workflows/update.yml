@@ -72,4 +72,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Formula/qamus.rb
           git commit -m "qamus ${{ steps.check.outputs.version }}"
-          git push
+          # setup-homebrew checks the tap out as a local `main` whatever the ref, so
+          # push to the branch this run started from, explicitly.
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
