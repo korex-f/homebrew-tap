@@ -1,0 +1,27 @@
+name: Test formulae
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@main
+      - name: Tap this checkout
+        run: |
+          brew tap-new --no-git korex-f/local >/dev/null 2>&1 || true
+          rm -rf "$(brew --repository)/Library/Taps/korex-f/homebrew-tap"
+          mkdir -p "$(brew --repository)/Library/Taps/korex-f"
+          cp -R "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/korex-f/homebrew-tap"
+      - run: brew audit --strict --online korex-f/tap/qamus
+      - run: brew install korex-f/tap/qamus
+      - run: brew test korex-f/tap/qamus
+      - run: qamus --version && qamus completions zsh | head -3 && man -w qamus
