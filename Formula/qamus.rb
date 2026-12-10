@@ -5,23 +5,23 @@ class Qamus < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/korex-f/qamus/releases/download/v0.1.5/qamus-0.1.5-aarch64-apple-darwin.tar.gz"
-      sha256 "b9780d11364cd96a7d4583c550e45da3bcd2821dd6e165001265784ee70da523"
+      url "https://github.com/korex-f/qamus/releases/download/v0.1.6/qamus-0.1.6-aarch64-apple-darwin.tar.gz"
+      sha256 "294db43744447fa2d4977b59cb63685c1be77377a0a239b436926439ce866559"
     end
     on_intel do
-      url "https://github.com/korex-f/qamus/releases/download/v0.1.5/qamus-0.1.5-x86_64-apple-darwin.tar.gz"
-      sha256 "3650abebbc8804a42f2a21a9e888b71689649c4d2a0fdfad7e95c6458188fcfd"
+      url "https://github.com/korex-f/qamus/releases/download/v0.1.6/qamus-0.1.6-x86_64-apple-darwin.tar.gz"
+      sha256 "0ac310351ace0c24cfcf8bb4c17b8a93e0c2d3875e1e735fa4488ec675f5341a"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/korex-f/qamus/releases/download/v0.1.5/qamus-0.1.5-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "64420896bf0aaa570b55de7ce21e64b04cd8ad52afdfaf55d1da2928ec417e86"
+      url "https://github.com/korex-f/qamus/releases/download/v0.1.6/qamus-0.1.6-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "1e7b9d5f42d81db76458b13aa035c33c93146d3527ac09884a1c3320b46587d3"
     end
     on_intel do
-      url "https://github.com/korex-f/qamus/releases/download/v0.1.5/qamus-0.1.5-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "cc876bea8bff1cacfdce84e27d5828b61b0e97713eaca60823c0f97b8f1b328e"
+      url "https://github.com/korex-f/qamus/releases/download/v0.1.6/qamus-0.1.6-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "5746515a5967c5b57a32f6bdcd2689665f1fb0a2633bd8c4b110dce128cb648b"
     end
   end
 
